@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UTS IoT</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      background-color: #8de8ff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10">
+
+  <div class="w-full max-w-5xl bg-white shadow-lg rounded-2xl p-6">
+    <div class="text-center mb-6">
+      <h2 class="text-3xl font-semibold text-slate-800 mb-2">Data Cuaca</h2>
+      <p class="text-slate-500">Monitoring suhu, kelembapan, dan kecerahan</p>
+    </div>
+
+    <!-- === Kartu Statistik Suhu === -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-blue-100 border-l-4 border-blue-500 p-5 rounded-xl shadow-sm text-center">
+        <h3 class="text-lg font-semibold text-blue-700">Suhu Minimal</h3>
+        <p class="text-3xl font-bold text-slate-800 mt-2">
+          {{ data | map(attribute='suhu') | min }} °C
+        </p>
+      </div>
+
+      <div class="bg-green-100 border-l-4 border-green-500 p-5 rounded-xl shadow-sm text-center">
+        <h3 class="text-lg font-semibold text-green-700">Suhu Maksimal</h3>
+        <p class="text-3xl font-bold text-slate-800 mt-2">
+          {{ data | map(attribute='suhu') | max }} °C
+        </p>
+      </div>
+
+      <div class="bg-yellow-100 border-l-4 border-yellow-500 p-5 rounded-xl shadow-sm text-center">
+        <h3 class="text-lg font-semibold text-yellow-700">Suhu Rata-rata</h3>
+        <p class="text-3xl font-bold text-slate-800 mt-2">
+          {{ (data | map(attribute='suhu') | sum / (data | length)) | round(1) }} °C
+        </p>
+      </div>
+    </div>
+
+    <!-- === Tabel Data === -->
+    <div class="overflow-x-auto">
+      <table class="min-w-full border border-gray-300 rounded-lg overflow-hidden">
+        <thead class="bg-blue-500 text-white">
+          <tr>
+            <th class="px-4 py-3 text-sm font-semibold text-center border border-blue-400">ID</th>
+            <th class="px-4 py-3 text-sm font-semibold text-center border border-blue-400">Suhu (°C)</th>
+            <th class="px-4 py-3 text-sm font-semibold text-center border border-blue-400">Kelembapan (%)</th>
+            <th class="px-4 py-3 text-sm font-semibold text-center border border-blue-400">Kecerahan (Lux)</th>
+            <th class="px-4 py-3 text-sm font-semibold text-center border border-blue-400">Waktu</th>
+          </tr>
+        </thead>
+        <tbody class="text-center divide-y divide-gray-200">
+          {% for row in data %}
+          <tr class="hover:bg-blue-50 transition">
+            <td class="px-4 py-2 border border-gray-200">{{ row['id'] }}</td>
+            <td class="px-4 py-2 border border-gray-200">{{ row['suhu'] }}</td>
+            <td class="px-4 py-2 border border-gray-200">{{ row['humid'] }}</td>
+            <td class="px-4 py-2 border border-gray-200">{{ row['lux'] }}</td>
+            <td class="px-4 py-2 border border-gray-200">{{ row['ts'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Auto-refresh setiap 4 detik
+    setInterval(() => {
+      window.location.reload();
+    }, 4000);
+  </script>
+
+</body>
+</html>
